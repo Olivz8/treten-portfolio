@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treten Portfolio Advisory</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#F8F6F1;--surface:#FFFFFF;--surface2:#F2EFE8;--border:rgba(0,0,0,0.08);
+    --border-strong:rgba(0,0,0,0.15);--text:#1A1814;--text-muted:#6B6860;--text-hint:#A09D97;
+    --accent:#1D4E3F;--accent-light:#E4F0EB;--accent2:#C8621A;--accent2-light:#FDF0E6;
+    --blue:#1B3F7A;--blue-light:#E8EEF8;--red:#8B2020;--red-light:#F8EAEA;
+    --gold:#A8742A;--gold-light:#FAF3E6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;}
+  .header{background:var(--accent);padding:2rem 3rem;display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;}
+  .header-left h1{font-family:'DM Serif Display',serif;font-size:2.2rem;color:#fff;letter-spacing:-0.5px;margin-bottom:4px;}
+  .header-left p{color:rgba(255,255,255,0.65);font-size:13px;font-weight:300;letter-spacing:0.5px;text-transform:uppercase;}
+  .header-right{display:flex;align-items:center;gap:12px;}
+  .header-badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:6px 14px;color:rgba(255,255,255,0.8);font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:0.5px;}
+  .key-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;transition:background 0.15s;}
+  .key-btn:hover{background:rgba(255,255,255,0.1);}
+  .key-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0;}
+  .key-dot.unset{background:#f87171;}
+  .key-btn span{font-size:11px;color:rgba(255,255,255,0.55);font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;}
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;}
+  .modal-overlay.visible{display:flex;}
+  .modal{background:var(--surface);border-radius:16px;padding:2rem;width:100%;max-width:460px;margin:1rem;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+  .modal h3{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--text);margin-bottom:6px;}
+  .modal p{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.6;}
+  .modal-field{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem;}
+  .modal-field label{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;}
+  .modal-field input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);width:100%;letter-spacing:0.3px;}
+  .modal-field input:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .modal-actions{display:flex;gap:10px;margin-top:1.5rem;}
+  .modal-save{flex:1;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:11px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;}
+  .modal-save:hover{background:#164035;}
+  .modal-cancel{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);border-radius:8px;padding:11px 18px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:background 0.15s;}
+  .modal-cancel:hover{background:var(--border);}
+  .modal-note{font-size:11px;color:var(--text-hint);margin-top:10px;line-height:1.5;}
+  .modal-note a{color:var(--accent);}
+  .main{max-width:1200px;margin:0 auto;padding:2.5rem 2rem;}
+  .section-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--text-hint);margin-bottom:1rem;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem;margin-bottom:1.5rem;}
+  .card-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text);margin-bottom:1.25rem;}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  label{font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:0.3px;text-transform:uppercase;}
+  input[type="text"],input[type="number"]{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);transition:border-color 0.15s,background 0.15s;width:100%;}
+  input[type="text"]:focus,input[type="number"]:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .input-prefix{position:relative;}.input-prefix span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text-muted);font-weight:500;pointer-events:none;}.input-prefix input{padding-left:26px;}
+  .input-suffix{position:relative;}.input-suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text-muted);font-weight:500;pointer-events:none;}.input-suffix input{padding-right:36px;}
+  .ticker-table{width:100%;border-collapse:collapse;margin-bottom:1rem;}
+  .ticker-table th{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:0 8px 10px;text-align:left;border-bottom:1px solid var(--border);}
+  .ticker-row td{padding:8px 8px;vertical-align:middle;}
+  .row-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-hint);width:28px;text-align:center;}
+  .btn-remove{background:none;border:none;cursor:pointer;color:var(--text-hint);font-size:16px;padding:4px 8px;border-radius:4px;transition:color 0.15s,background 0.15s;line-height:1;}
+  .btn-remove:hover{color:var(--red);background:var(--red-light);}
+  .btn-add{display:inline-flex;align-items:center;gap:8px;background:none;border:1px dashed var(--border-strong);border-radius:8px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:border-color 0.15s,color 0.15s,background 0.15s;}
+  .btn-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+  .btn-analyze{display:block;width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:15px 24px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.2px;transition:background 0.15s,transform 0.1s;margin-top:1.5rem;}
+  .btn-analyze:hover{background:#164035;}.btn-analyze:active{transform:scale(0.995);}.btn-analyze:disabled{background:var(--text-hint);cursor:not-allowed;}
+  .results{display:none;}.results.visible{display:block;}
+  .results-header{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;padding:1.25rem 1.75rem;background:var(--accent-light);border:1px solid rgba(29,78,63,0.15);border-radius:12px;}
+  .results-header .icon{width:42px;height:42px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;}
+  .results-header h2{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--accent);margin-bottom:2px;}
+  .results-header p{font-size:13px;color:var(--text-muted);}
+  .metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:1.5rem;}
+  .metric-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;}
+  .metric-label{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .metric-value{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--text);line-height:1.1;}
+  .metric-sub{font-size:12px;color:var(--text-muted);margin-top:4px;}
+  .metric-sub-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-hint);margin-top:2px;}
+  .metric-card.accent{border-color:rgba(29,78,63,0.2);background:var(--accent-light);}.metric-card.accent .metric-value{color:var(--accent);}
+  .metric-card.warn{border-color:rgba(200,98,26,0.2);background:var(--accent2-light);}.metric-card.warn .metric-value{color:var(--accent2);}
+  .metric-card.blue{border-color:rgba(27,63,122,0.2);background:var(--blue-light);}.metric-card.blue .metric-value{color:var(--blue);}
+  .portfolios-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-bottom:1.5rem;}
+  .portfolio-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .portfolio-card-header{padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+  .portfolio-badge{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;}
+  .badge-current{background:var(--surface2);color:var(--text-muted);}
+  .badge-max{background:var(--accent-light);color:var(--accent);}
+  .badge-minvar{background:var(--blue-light);color:var(--blue);}
+  .portfolio-card-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--text);}
+  .portfolio-card-body{padding:16px 18px;}
+  .portfolio-stat{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .portfolio-stat:last-child{border-bottom:none;}
+  .stat-name{color:var(--text-muted);}
+  .stat-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--text);}
+  .stat-val.positive{color:var(--accent);}.stat-val.negative{color:var(--red);}
+  .stat-group{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+  .stat-monthly{font-size:10px;color:var(--text-hint);font-family:'JetBrains Mono',monospace;}
+  .weight-change-badge{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-left:6px;}
+  .wc-up{background:var(--accent-light);color:var(--accent);}.wc-down{background:var(--red-light);color:var(--red);}.wc-same{background:var(--surface2);color:var(--text-hint);}
+  .chart-wrapper{position:relative;height:380px;margin-bottom:1.5rem;}
+  .weights-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .weights-table th{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .weights-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);}
+  .weights-table tr:last-child td{border-bottom:none;}.weights-table tr:hover td{background:var(--surface2);}
+  .weight-bar-cell{width:120px;}.weight-bar-bg{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;}
+  .weight-bar-fill{height:6px;border-radius:4px;background:var(--accent);transition:width 0.4s ease;}
+  .weight-bar-fill.minvar{background:var(--blue);}
+  .ticker-mono{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:0.5px;}
+  .loading{display:none;text-align:center;padding:3rem;color:var(--text-muted);font-size:14px;}
+  .loading.visible{display:block;}
+  .spinner{display:inline-block;width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:12px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-steps{margin-top:1rem;display:flex;flex-direction:column;gap:6px;align-items:center;}
+  .loading-step{font-size:12px;color:var(--text-hint);display:flex;align-items:center;gap:8px;}
+  .loading-step.active{color:var(--accent);font-weight:500;}
+  .loading-step.done{color:var(--text-muted);}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--border-strong);flex-shrink:0;}
+  .loading-step.active .step-dot{background:var(--accent);}
+  .loading-step.done .step-dot{background:var(--text-hint);}
+  .error-box{display:none;margin-top:1.5rem;background:var(--red-light);border:1px solid rgba(139,32,32,0.2);border-radius:12px;padding:1.25rem 1.5rem;}
+  .error-box.visible{display:block;}
+  .error-box h3{font-family:'DM Serif Display',serif;color:var(--red);font-size:1.1rem;margin-bottom:8px;}
+  .error-box p{font-size:13px;color:var(--red);margin-bottom:6px;}
+  .error-box details{margin-top:10px;}
+  .error-box summary{font-size:12px;color:var(--red);cursor:pointer;opacity:0.7;}
+  .error-box pre{font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(139,32,32,0.06);border-radius:6px;padding:10px;margin-top:8px;overflow-x:auto;white-space:pre-wrap;color:var(--red);max-height:200px;overflow-y:auto;}
+  .error-msg{display:none;background:var(--red-light);border:1px solid rgba(139,32,32,0.2);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--red);margin-top:1rem;}
+  .error-msg.visible{display:block;}
+  .section-divider{height:1px;background:var(--border);margin:2rem 0;}
+  .note-box{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:var(--text-muted);margin-top:1rem;line-height:1.6;}
+  .tabs{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:4px;margin-bottom:1.25rem;width:fit-content;}
+  .tab{background:none;border:none;border-radius:6px;padding:7px 16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:background 0.15s,color 0.15s;}
+  .tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+  .tab-content{display:none;}.tab-content.active{display:block;}
+  .comparison-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border);font-size:13px;}
+  .comparison-row.header{background:var(--surface2);font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;}
+  .comparison-cell{padding:11px 14px;border-right:1px solid var(--border);}.comparison-cell:last-child{border-right:none;}
+  .corr-matrix{width:100%;border-collapse:collapse;font-size:12px;}
+  .corr-matrix th{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:8px 10px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);}
+  .corr-matrix td{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;padding:8px 10px;text-align:center;border:1px solid var(--border);}
+  .corr-matrix td.diag{background:var(--surface2);color:var(--text-hint);}
+  #frontier-tooltip{display:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:14px 16px;margin-top:1rem;font-size:13px;}
+  #frontier-tooltip.visible{display:block;}
+  #frontier-tooltip h4{font-family:'DM Serif Display',serif;font-size:1rem;margin-bottom:10px;color:var(--text);}
+  .ft-metrics{display:flex;gap:20px;margin-bottom:12px;flex-wrap:wrap;}
+  .ft-metric{display:flex;flex-direction:column;gap:2px;}
+  .ft-metric-label{font-size:10px;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;}
+  .ft-metric-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:var(--text);}
+  .adj-section-header{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-hint);margin:12px 0 8px;padding-top:10px;border-top:1px dashed var(--border);}
+  /* ── Constraint inputs ─────────────────────────────────────────── */
+  .constraint-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .constraint-row:last-child{border-bottom:none;}
+  .constraint-ticker-label{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--text);width:60px;flex-shrink:0;}
+  .constraint-field{display:flex;flex-direction:column;gap:3px;}
+  .constraint-field label{font-size:10px;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;}
+  .constraint-input{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);width:72px;text-align:right;}
+  .constraint-input:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .constraint-sep{color:var(--text-hint);font-size:18px;margin-top:14px;}
+  .global-constraint-bar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .rf-display{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--accent-light);border-radius:8px;font-size:12px;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+  .rf-display-label{font-size:11px;color:var(--accent);opacity:0.7;text-transform:uppercase;letter-spacing:1px;}
+  /* ── Asset breakdown table ─────────────────────────────────────── */
+  .asset-breakdown-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .asset-breakdown-table th{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .asset-breakdown-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .asset-breakdown-table tr:last-child td{border-bottom:none;}
+  .asset-breakdown-table tr:hover td{background:var(--surface2);}
+  .ratio-bar-bg{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;width:100px;}
+  .ratio-bar-fill{height:6px;border-radius:4px;transition:width 0.4s ease;}
+  .signal-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:0.5px;padding:3px 9px;border-radius:20px;}
+  .signal-great{background:#E4F0EB;color:#1D4E3F;}
+  .signal-ok{background:#FDF3E6;color:#7A4A10;}
+  .signal-watch{background:#FDF0E6;color:#8B4010;}
+  .signal-poor{background:#F8EAEA;color:#8B2020;}
+  .breakdown-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);}
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .legend-dot{width:10px;height:10px;border-radius:50%;}
+  /* ── Page nav ─────────────────────────────────────────────────── */
+  .page-nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0;padding:0 3rem;}
+  .page-nav-btn{background:none;border:none;border-bottom:2px solid transparent;padding:14px 22px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:color 0.15s,border-color 0.15s;margin-bottom:-1px;display:flex;align-items:center;gap:8px;}
+  .page-nav-btn:hover{color:var(--text);}
+  .page-nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .page-view{display:none;}.page-view.active{display:block;}
+  /* ── Workshop ──────────────────────────────────────────────────── */
+  .ws-portfolios{display:flex;flex-direction:column;gap:1.5rem;margin-bottom:1.5rem;}
+  .ws-portfolio-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s;}
+  .ws-portfolio-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);}
+  .ws-color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .ws-portfolio-name-input{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--text);border:none;background:none;flex:1;outline:none;padding:2px 4px;border-radius:4px;}
+  .ws-portfolio-name-input:focus{background:var(--surface2);}
+  .ws-status-badge{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap;}
+  .ws-status-pending{background:var(--surface2);color:var(--text-hint);}
+  .ws-status-done{background:var(--accent-light);color:var(--accent);}
+  .ws-status-loading{background:var(--gold-light);color:var(--gold);}
+  .ws-status-error{background:var(--red-light);color:var(--red);}
+  .ws-btn-remove-card{background:none;border:none;cursor:pointer;color:var(--text-hint);font-size:18px;padding:4px 8px;border-radius:4px;line-height:1;transition:color 0.15s,background 0.15s;}
+  .ws-btn-remove-card:hover{color:var(--red);background:var(--red-light);}
+  .ws-portfolio-body{padding:16px 18px;}
+  .ws-ticker-table{width:100%;border-collapse:collapse;margin-bottom:12px;}
+  .ws-ticker-table th{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:0 6px 8px;text-align:left;border-bottom:1px solid var(--border);}
+  .ws-ticker-table td{padding:5px 6px;vertical-align:middle;}
+  .ws-portfolio-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .ws-btn-analyze{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.15s;}
+  .ws-btn-analyze:hover{background:#164035;}.ws-btn-analyze:disabled{background:var(--text-hint);cursor:not-allowed;}
+  .ws-result-strip{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:var(--surface2);border-radius:8px;}
+  .ws-metric{display:flex;flex-direction:column;gap:2px;}
+  .ws-metric-label{font-size:10px;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;}
+  .ws-metric-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:var(--text);}
+  .ws-bottom-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:2rem;}
+  .btn-add-portfolio{display:inline-flex;align-items:center;gap:8px;background:none;border:1px dashed var(--border-strong);border-radius:8px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:border-color 0.15s,color 0.15s,background 0.15s;}
+  .btn-add-portfolio:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+  .btn-compare-all{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.15s;}
+  .btn-compare-all:hover{background:#143060;}.btn-compare-all:disabled{background:var(--text-hint);cursor:not-allowed;}
+  .ws-note{font-size:12px;color:var(--text-hint);margin-left:auto;}
+  /* ── Comparison results ────────────────────────────────────────── */
+  .ws-compare-chart-wrap{position:relative;height:440px;margin-bottom:1.5rem;}
+  .ws-compare-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .ws-compare-table th{font-size:11px;font-weight:500;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .ws-compare-table td{padding:10px 14px;border-bottom:1px solid var(--border);}
+  .ws-compare-table tr:last-child td{border-bottom:none;}
+  .ws-compare-table tr:hover td{background:var(--surface2);}
+  .color-pill{display:inline-flex;align-items:center;gap:6px;}
+  .color-pip{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+  @media(max-width:700px){.header{padding:1.5rem;}.page-nav{padding:0 1rem;}.main{padding:1.5rem 1rem;}.form-grid{grid-template-columns:1fr;}.portfolios-grid{grid-template-columns:1fr;}.comparison-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- Modal Info -->
+<div class="modal-overlay" id="key-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3>✓ Conectado a Yahoo Finance</h3>
+    <p>Esta herramienta obtiene datos financieros reales directamente de Yahoo Finance. Los análisis de portafolio se basan en históricos de precios reales de los últimos 6 años, no en predicciones.</p>
+    <div style="background:var(--surface2);border-radius:8px;padding:12px;margin:1rem 0;border-left:3px solid var(--accent);">
+      <p style="font-size:12px;color:var(--text-muted);"><strong>Metodología:</strong> Retornos mensuales calculados a partir de precios ajustados de cierre. Correlaciones derivadas de datos históricos reales. Optimización usando algoritmo Monte Carlo.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-save" onclick="closeModal()" style="flex:1;">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="header-left">
+    <h1>Treten Portfolio Advisory</h1>
+    <p>Optimización y análisis estratégico de portafolios</p>
+  </div>
+  <div class="header-right">
+    <div class="header-badge">TPA · PORTFOLIO ANALYTICS</div>
+    <button class="key-btn" onclick="openModal()" title="Información de la herramienta">
+      <div class="key-dot" id="key-dot"></div>
+      <span id="key-btn-label">YAHOO FINANCE ✓</span>
+    </button>
+  </div>
+</header>
+
+<nav class="page-nav">
+  <button class="page-nav-btn active" id="nav-analysis" onclick="switchPage('analysis')">
+    <span class="nav-icon">◎</span> Análisis de portafolio
+  </button>
+  <button class="page-nav-btn" id="nav-workshop" onclick="switchPage('workshop')">
+    <span class="nav-icon">⊕</span> Workshop de portafolios
+  </button>
+</nav>
+
+<!-- ═══ PAGE: ANALYSIS ═══════════════════════════════════════════ -->
+<div class="page-view active" id="page-analysis">
+<div class="main">
+
+  <div class="section-label">01 — Datos del cliente</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nombre del cliente</label>
+        <input type="text" id="client-name" placeholder="Juan García">
+      </div>
+      <div class="form-group">
+        <label>Capital inicial</label>
+        <div class="input-prefix"><span>$</span><input type="number" id="capital" placeholder="100000" min="0"></div>
+      </div>
+      <div class="form-group">
+        <label>Plazo del portfolio</label>
+        <div class="input-suffix"><span>años</span><input type="number" id="horizon" placeholder="5" min="1" max="50" value="5"></div>
+      </div>
+      <div class="form-group">
+        <label>Rentabilidad esperada</label>
+        <div class="input-suffix"><span>%</span><input type="number" id="expected-return" placeholder="12" min="0" max="100" step="0.1"></div>
+      </div>
+      <div class="form-group">
+        <label>Tasa libre de riesgo (anual)</label>
+        <div class="input-suffix"><span>%</span><input type="number" id="risk-free" placeholder="4.5" min="0" max="100" step="0.1" value="4.5" oninput="updateRfDisplay()"></div>
+      </div>
+      <div class="form-group">
+        <label>Concentración máxima global</label>
+        <div class="input-suffix"><span>%</span><input type="number" id="global-max-weight" placeholder="30" min="5" max="100" step="1" value="30" oninput="updateConstraintsList()"></div>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="rf-display" id="rf-display">
+        <span class="rf-display-label">Rf mensual efectiva:</span>
+        <span id="rf-monthly-display">0.3440%</span>
+        <span style="opacity:0.5;margin:0 4px;">·</span>
+        <span class="rf-display-label">Fórmula:</span>
+        <span style="opacity:0.7;">(1 + 4.50%)^(1/12) − 1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">02 — Composición del portfolio actual</div>
+  <div class="card">
+    <table class="ticker-table">
+      <thead><tr>
+        <th style="width:32px;">#</th>
+        <th>Ticker / Activo</th>
+        <th>Cantidad de unidades</th>
+        <th>Precio actual ($)</th>
+        <th style="width:40px;"></th>
+      </tr></thead>
+      <tbody id="ticker-body"></tbody>
+    </table>
+    <button class="btn-add" onclick="addRow()"><span style="font-size:18px;line-height:1;">+</span> Agregar activo</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+
+  <div class="section-label" style="margin-top:1.5rem;">02b — Restricciones de peso por activo</div>
+  <div class="card" id="constraints-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+      <div class="card-title" style="margin-bottom:0;">Límites de optimización</div>
+      <button onclick="resetConstraints()" style="background:none;border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--text-muted);cursor:pointer;font-family:'DM Sans',sans-serif;">Resetear a defaults</button>
+    </div>
+    <div id="constraints-list">
+      <p style="font-size:13px;color:var(--text-hint);">Agrega activos en la sección anterior para configurar sus restricciones.</p>
+    </div>
+    <div class="note-box" style="margin-top:1rem;">
+      Los pesos mínimos y máximos se aplican durante la optimización de portafolio. El límite global de concentración (<strong id="global-max-display">30%</strong>) aplica a todos los activos salvo que definas un máximo individual menor. La suma de pesos siempre se mantiene en 100%.
+    </div>
+  </div>
+
+  <button class="btn-analyze" id="btn-analyze" onclick="runAnalysis()">Analizar portafolio →</button>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p id="loading-main-text">Procesando datos y calculando frontera eficiente...</p>
+    <div class="loading-steps" id="loading-steps">
+      <div class="loading-step active" id="step-1"><div class="step-dot"></div>Descargando datos de Yahoo Finance</div>
+      <div class="loading-step" id="step-2"><div class="step-dot"></div>Procesando retornos históricos 6 años</div>
+      <div class="loading-step" id="step-3"><div class="step-dot"></div>Calculando covarianzas y correlaciones</div>
+      <div class="loading-step" id="step-4"><div class="step-dot"></div>Optimizando frontera eficiente</div>
+      <div class="loading-step" id="step-5"><div class="step-dot"></div>Generando resultados</div>
+    </div>
+  </div>
+
+  <!-- Error box -->
+  <div class="error-box" id="error-box">
+    <h3 id="error-title">Error en el análisis</h3>
+    <p id="error-desc"></p>
+    <details>
+      <summary>Ver detalle técnico</summary>
+      <pre id="error-detail"></pre>
+    </details>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="section-divider"></div>
+    <div class="section-label">03 — Resultados del análisis</div>
+
+    <div id="constraint-banner" style="display:none;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;"></div>
+
+    <div class="results-header">
+      <div class="icon">◎</div>
+      <div>
+        <h2 id="res-client-name">Análisis de Portafolio</h2>
+        <p id="res-subtitle">Análisis completado · Treten Portfolio Advisory</p>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:0;">Portfolio actual</div>
+    <div class="metrics-grid" id="metrics-current"></div>
+
+    <div class="section-label">Comparación de portafolios</div>
+    <div class="portfolios-grid" id="portfolios-compare"></div>
+
+    <div class="card">
+      <div class="card-title">Análisis comparativo detallado</div>
+      <div id="comparison-table"></div>
+    </div>
+
+    <div class="section-label">Desglose por activo</div>
+    <div class="card" id="asset-breakdown-card">
+      <div class="card-title">Retorno y riesgo individual por activo</div>
+      <div id="asset-breakdown-content"></div>
+    </div>
+
+    <div class="section-label">Diversificación · Correlación entre activos</div>
+    <div class="card">
+      <div class="card-title">Matriz de correlación</div>
+      <div id="corr-matrix-content"></div>
+      <div id="corr-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--text-muted);"></div>
+      <div class="note-box" id="corr-note" style="margin-top:1rem;"></div>
+    </div>
+
+    <div class="section-label">Visualización</div>
+    <div class="card">
+      <div class="tabs" id="main-tabs">
+        <button class="tab active" onclick="switchTab('frontier')">Frontera eficiente</button>
+        <button class="tab" onclick="switchTab('weights')">Pesos óptimos</button>
+        <button class="tab" onclick="switchTab('projection')">Proyección de capital</button>
+      </div>
+
+      <div class="tab-content active" id="tab-frontier">
+        <div class="chart-wrapper"><canvas id="chart-frontier"></canvas></div>
+        <div id="frontier-tooltip">
+          <h4 id="ft-title">Portafolio seleccionado</h4>
+          <div class="ft-metrics" id="ft-metrics"></div>
+          <div id="ft-weights-table"></div>
+        </div>
+        <div class="note-box">Haz <strong>clic en cualquier punto</strong> de la curva para ver la composición exacta de ese portafolio: retorno, riesgo mensual/anual, Sharpe y pesos por activo.</div>
+      </div>
+
+      <div class="tab-content" id="tab-weights">
+        <div class="tabs" id="weights-tabs">
+          <button class="tab active" onclick="switchWeightTab('max')">Máximo desempeño</button>
+          <button class="tab" onclick="switchWeightTab('minvar')">Mínima varianza</button>
+        </div>
+        <div id="weights-content"></div>
+      </div>
+
+      <div class="tab-content" id="tab-projection">
+        <div class="chart-wrapper"><canvas id="chart-projection"></canvas></div>
+        <div class="note-box" style="margin-top:1rem;">Los valores proyectados son <strong>nominales</strong> (no ajustados por inflación ni impuestos). Asume reinversión total a la tasa histórica promedio.</div>
+      </div>
+    </div>
+
+    <div class="note-box" style="margin-top:0;">
+      <strong>Nota metodológica:</strong> Todos los retornos y desviaciones estándar están expresados en <strong>términos mensuales</strong>. El Sharpe ratio se calcula como (r_mensual − rf_mensual) / σ_mensual. La proyección de capital usa capitalización mensual compuesta: Capital × (1 + r_m)^(años × 12). <strong>Los valores proyectados son nominales y no contemplan inflación ni impuestos.</strong> Rendimientos pasados no garantizan resultados futuros.
+    </div>
+  </div>
+</div>
+</div><!-- end .main analysis -->
+</div><!-- end page-analysis -->
+
+<!-- ═══ PAGE: WORKSHOP ═══════════════════════════════════════════ -->
+<div class="page-view" id="page-workshop">
+<div class="main">
+  <div class="section-label">Taller de optimización de portafolios</div>
+  <div class="note-box">
+    Crea múltiples portafolios hipotéticos y compáralos lado a lado. Cada análisis se ejecuta en tiempo real con datos de Yahoo Finance.
+  </div>
+
+  <div class="ws-portfolios" id="ws-portfolios"></div>
+
+  <div class="ws-bottom-bar">
+    <button class="btn-add-portfolio" onclick="wsAddPortfolio()"><span style="font-size:18px;">+</span> Agregar portafolio</button>
+    <button class="btn-compare-all" id="btn-compare-all" onclick="wsCompareAll()" disabled>Comparar todos ↓</button>
+    <span class="ws-note" id="ws-count-note"></span>
+  </div>
+
+  <div id="ws-compare-results" style="display:none;">
+    <div class="section-divider"></div>
+    <div class="section-label">Comparación de portafolios</div>
+    <div class="card">
+      <div class="card-title">Scatter plot: Retorno vs Riesgo</div>
+      <div class="ws-compare-chart-wrap"><canvas id="ws-chart-compare"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tabla comparativa</div>
+      <div id="ws-compare-table-content"></div>
+    </div>
+  </div>
+</div>
+</div><!-- end page-workshop -->
+
+<script>
+let rowCount=0, frontierChart=null, projectionChart=null, analysisData=null;
+let wsPortfolios=[], wsCompareChart=null;
+
+function openModal(){
+  document.getElementById('key-modal').classList.add('visible');
+}
+function closeModal(){
+  document.getElementById('key-modal').classList.remove('visible');
+}
+
+// ─── Dynamic data period ──────────────────────────────────────────
+function getDataPeriod(){
+  const startDate=new Date(2019,0,1);
+  const now=new Date();
+  const endDate=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const months=Math.round((endDate-startDate)/(1000*60*60*24*30.44));
+  const endMonthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const endLabel=`${endMonthNames[endDate.getMonth()]} ${endDate.getFullYear()}`;
+  return{months,label:`Ene 2019 – ${endLabel}`,start:'Jan 2019',end:endLabel.replace(/Ene/,'Jan').replace(/Feb/,'Feb').replace(/Mar/,'Mar').replace(/Abr/,'Apr').replace(/May/,'May').replace(/Jun/,'Jun').replace(/Jul/,'Jul').replace(/Ago/,'Aug').replace(/Sep/,'Sep').replace(/Oct/,'Oct').replace(/Nov/,'Nov').replace(/Dic/,'Dec')};
+}
+let dataPeriod=getDataPeriod();
+let stepTimer=null;
+function startStepAnimation(){
+  let s=1;
+  setStep(s);
+  stepTimer=setInterval(()=>{
+    s=s<5?s+1:5;
+    setStep(s);
+  },4000);
+}
+function setStep(n){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById(`step-${i}`);
+    if(!el) continue;
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+  }
+}
+function stopStepAnimation(){
+  if(stepTimer) clearInterval(stepTimer);
+  stepTimer=null;
+}
+
+// ─── Row management ───────────────────────────────────────────────
+function addRow(){
+  rowCount++;
+  const tbody=document.getElementById('ticker-body');
+  const tr=document.createElement('tr');
+  tr.id=`row-${rowCount}`;
+  tr.innerHTML=`
+    <td class="row-number">${tbody.children.length+1}</td>
+    <td><input type="text" placeholder="AAPL" style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9.^-]/g,'');updateConstraintsList()"></td>
+    <td><input type="number" placeholder="100" min="0" step="any"></td>
+    <td><input type="number" placeholder="0.00" min="0" step="any"></td>
+    <td><button class="btn-remove" onclick="removeRow(${rowCount})">×</button></td>`;
+  tbody.appendChild(tr);
+  updateRowNumbers();
+  updateConstraintsList();
+}
+function removeRow(id){
+  const r=document.getElementById(`row-${id}`);
+  if(r) r.remove();
+  updateRowNumbers();
+  updateConstraintsList();
+}
+function updateRowNumbers(){
+  document.querySelectorAll('#ticker-body tr').forEach((tr,i)=>{
+    const numCell=tr.querySelector('.row-number');
+    if(numCell) numCell.textContent=i+1;
+  });
+}
+
+function getPortfolioRows(){
+  const rows=document.querySelectorAll('#ticker-body tr');
+  const assets=[];
+  rows.forEach(row=>{
+    const inputs=row.querySelectorAll('input');
+    const ticker=(inputs[0]?.value||'').trim().toUpperCase();
+    const qty=parseFloat(inputs[1]?.value);
+    const price=parseFloat(inputs[2]?.value);
+    if(ticker&&!isNaN(qty)&&qty>0&&!isNaN(price)&&price>0) assets.push({ticker,qty,price});
+  });
+  return assets;
+}
+
+// ─── Constraints management ────────────────────────────────────────
+function updateConstraintsList(){
+  const globalMax=parseFloat(document.getElementById('global-max-weight').value)||30;
+  document.getElementById('global-max-display').textContent=globalMax+'%';
+  const rows=document.querySelectorAll('#ticker-body tr');
+  const tickers=[];
+  rows.forEach(row=>{
+    const t=(row.querySelectorAll('input')[0]?.value||'').trim().toUpperCase();
+    if(t) tickers.push(t);
+  });
+  const container=document.getElementById('constraints-list');
+  if(tickers.length===0){
+    container.innerHTML='<p style="font-size:13px;color:var(--text-hint);">Agrega activos en la sección anterior para configurar sus restricciones.</p>';
+    return;
+  }
+  const existing={};
+  container.querySelectorAll('.constraint-row').forEach(row=>{
+    const lbl=row.querySelector('.constraint-ticker-label')?.textContent;
+    if(lbl){
+      existing[lbl]={
+        min:row.querySelector('[data-field="min"]')?.value||'0',
+        max:row.querySelector('[data-field="max"]')?.value||globalMax
+      };
+    }
+  });
+  container.innerHTML=tickers.map(t=>{
+    const prev=existing[t]||{min:'0',max:globalMax};
+    return`<div class="constraint-row">
+      <span class="constraint-ticker-label">${t}</span>
+      <div class="constraint-field">
+        <label>Mín %</label>
+        <input class="constraint-input" data-ticker="${t}" data-field="min" type="number" min="0" max="100" step="1" value="${prev.min}" placeholder="0">
+      </div>
+      <span class="constraint-sep">—</span>
+      <div class="constraint-field">
+        <label>Máx %</label>
+        <input class="constraint-input" data-ticker="${t}" data-field="max" type="number" min="0" max="100" step="1" value="${prev.max}" placeholder="${globalMax}">
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getConstraints(){
+  const globalMax=(parseFloat(document.getElementById('global-max-weight').value)||30)/100;
+  const constraints={};
+  document.querySelectorAll('.constraint-row').forEach(row=>{
+    const ticker=row.querySelector('[data-field="min"]')?.dataset.ticker;
+    if(!ticker) return;
+    const minVal=parseFloat(row.querySelector('[data-field="min"]')?.value)||0;
+    const maxVal=parseFloat(row.querySelector('[data-field="max"]')?.value);
+    constraints[ticker]={
+      min:minVal/100,
+      max:isNaN(maxVal)?globalMax:Math.min(maxVal/100, globalMax)
+    };
+  });
+  return{globalMax, perAsset:constraints};
+}
+
+function resetConstraints(){
+  const globalMax=parseFloat(document.getElementById('global-max-weight').value)||30;
+  document.querySelectorAll('.constraint-row').forEach(row=>{
+    const minInput=row.querySelector('[data-field="min"]');
+    const maxInput=row.querySelector('[data-field="max"]');
+    if(minInput) minInput.value='0';
+    if(maxInput) maxInput.value=globalMax;
+  });
+}
+
+// ─── RF display ────────────────────────────────────────────────────
+function updateRfDisplay(){
+  const rfAnnual=parseFloat(document.getElementById('risk-free').value)||4.5;
+  const rfMonthly=toMonthlyRet(rfAnnual/100)*100;
+  document.getElementById('rf-monthly-display').textContent=rfMonthly.toFixed(4)+'%';
+  const rfDisplay=document.getElementById('rf-display');
+  if(rfDisplay){
+    const spans=rfDisplay.querySelectorAll('span');
+    if(spans[3]) spans[3].textContent=`(1 + ${rfAnnual.toFixed(2)}%)^(1/12) − 1`;
+  }
+}
+
+function showInputError(msg){
+  const el=document.getElementById('error-msg');
+  el.textContent=msg;el.classList.add('visible');
+  setTimeout(()=>el.classList.remove('visible'),6000);
+}
+
+// ─── Format helpers ───────────────────────────────────────────────
+function fmtPct(v,d=2){return isFinite(v)?(v*100).toFixed(d)+'%':'N/A';}
+function fmtM(v){return isFinite(v)?'$'+(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v).toLocaleString('en-US')):'N/A';}
+function toAnnualRet(rm){return Math.pow(1+rm,12)-1;}
+function toAnnualStd(sm){return sm*Math.sqrt(12);}
+function toMonthlyRet(ra){return Math.pow(1+ra,1/12)-1;}
+function toMonthlyStd(sa){return sa/Math.sqrt(12);}
+function monthlySharpe(rm,sm,rfm){return sm>0?(rm-rfm)/sm:0;}
+
+// ─── Yahoo Finance Data Fetching ──────────────────────────────────
+async function fetchMonthlyReturns(ticker){
+  try{
+    // Llamar a la función serverless de Netlify
+    const url=`/.netlify/functions/yahoo?ticker=${encodeURIComponent(ticker)}`;
+    const res=await fetch(url);
+    if(!res.ok) throw new Error(`HTTP ${res.status} para ${ticker}`);
+    const data=await res.json();
+    
+    if(data.error) throw new Error(data.error);
+    
+    const quotes=data.chart?.result?.[0];
+    if(!quotes) throw new Error(`No hay datos para ${ticker}`);
+    
+    const closes=quotes.indicators.adjclose?.[0]?.adjclose||quotes.indicators.quote[0].close;
+    if(!closes||closes.length<12) throw new Error(`Datos insuficientes para ${ticker} (${closes?.length||0} puntos)`);
+    
+    // Calcular retornos mensuales
+    const returns=[];
+    for(let i=1;i<closes.length;i++){
+      if(closes[i]!=null&&closes[i-1]!=null&&closes[i-1]!==0){
+        returns.push(closes[i]/closes[i-1]-1);
+      }
+    }
+    if(returns.length<12) throw new Error(`No hay suficientes retornos para ${ticker}`);
+    return returns;
+  }catch(err){
+    throw new Error(`Error descargando ${ticker}: ${err.message}`);
+  }
+}
+
+// ─── Math: Media, Covarianza, etc. ────────────────────────────────
+function mean(arr){
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+
+function covMatrix(returnsMatrix){
+  const n=returnsMatrix.length;
+  const T=returnsMatrix[0].length;
+  const means=returnsMatrix.map(mean);
+  const cov=Array.from({length:n},()=>Array(n).fill(0));
+  for(let i=0;i<n;i++){
+    for(let j=i;j<n;j++){
+      let s=0;
+      for(let t=0;t<T;t++){
+        s+=(returnsMatrix[i][t]-means[i])*(returnsMatrix[j][t]-means[j]);
+      }
+      cov[i][j]=cov[j][i]=s/(T-1);
+    }
+  }
+  return cov;
+}
+
+function portfolioStats(weights,means,cov){
+  const n=weights.length;
+  let ret=0;
+  for(let i=0;i<n;i++) ret+=weights[i]*means[i];
+  let variance=0;
+  for(let i=0;i<n;i++)
+    for(let j=0;j<n;j++)
+      variance+=weights[i]*weights[j]*cov[i][j];
+  return{monthly_return:ret,monthly_std:Math.sqrt(variance)};
+}
+
+function corrFromCov(cov){
+  const n=cov.length;
+  return cov.map((row,i)=>
+    row.map((val,j)=>{
+      const denom=Math.sqrt(cov[i][i]*cov[j][j]);
+      return denom>0?val/denom:(i===j?1:0);
+    })
+  );
+}
+
+// ─── Portfolio Optimization (Monte Carlo) ──────────────────────────
+function optimizePortfolio(means,cov,rfMonthly,constraints,nSim=8000){
+  const n=means.length;
+  const globalMax=constraints.globalMax;
+  const perAsset=constraints.perAsset||{};
+  const assetNames=Object.keys(perAsset).length>0?Object.keys(perAsset):Array.from({length:n},(_,i)=>String(i));
+  
+  let maxSharpe=-Infinity,minVar=Infinity;
+  let wMaxSharpe=null,wMinVar=null;
+  let frontierPoints=[];
+  
+  function randomWeights(){
+    let w=Array(n).fill(0).map((_,i)=>{
+      const ticker=assetNames[i];
+      const c=perAsset[ticker]||{min:0,max:globalMax};
+      return c.min+Math.random()*(c.max-c.min);
+    });
+    const sum=w.reduce((a,b)=>a+b,0);
+    w=w.map(x=>x/sum);
+    // Validar restricciones post-normalización
+    for(let i=0;i<n;i++){
+      const ticker=assetNames[i];
+      const c=perAsset[ticker]||{min:0,max:globalMax};
+      w[i]=Math.max(c.min,Math.min(w[i],c.max));
+    }
+    const s2=w.reduce((a,b)=>a+b,0);
+    return w.map(x=>x/s2);
+  }
+  
+  for(let s=0;s<nSim;s++){
+    const w=randomWeights();
+    const {monthly_return,monthly_std}=portfolioStats(w,means,cov);
+    const sharpe=monthly_std>0?(monthly_return-rfMonthly)/monthly_std:0;
+    
+    frontierPoints.push({w,monthly_return,monthly_std,sharpe});
+    
+    if(sharpe>maxSharpe){maxSharpe=sharpe;wMaxSharpe={weights:w,monthly_return,monthly_std,sharpe};}
+    if(monthly_std<minVar){minVar=monthly_std;wMinVar={weights:w,monthly_return,monthly_std,sharpe};}
+  }
+  
+  frontierPoints.sort((a,b)=>a.monthly_std-b.monthly_std);
+  const frontier=buildEfficientFrontier(frontierPoints);
+  
+  return{max_sharpe:wMaxSharpe,min_variance:wMinVar,frontier};
+}
+
+function buildEfficientFrontier(points){
+  const n=40;
+  const step=Math.floor(points.length/n);
+  const sampled=[];
+  for(let i=0;i<n;i++){
+    const pt=points[Math.min(i*step,points.length-1)];
+    sampled.push(pt);
+  }
+  return{
+    monthly_stdevs:sampled.map(p=>p.monthly_std),
+    monthly_returns:sampled.map(p=>p.monthly_return),
+    sharpes:sampled.map(p=>p.sharpe),
+    weights:sampled.map(p=>p.w)
+  };
+}
+
+// ─── Validate & normalize result ───────────────────────────────────
+function validateResult(result,curWeights,riskFreeMonthly){
+  const required=['assets','current','max_sharpe','min_variance','frontier'];
+  for(const k of required){
+    if(!result[k]) throw new Error(`Campo requerido ausente: "${k}"`);
+  }
+  const n=result.assets.length;
+  
+  const normPort=(p)=>{
+    if(p.monthly_return==null&&p.expected_return!=null){
+      p.monthly_return=toMonthlyRet(p.expected_return);
+    }
+    if(p.monthly_std==null&&p.std_dev!=null){
+      p.monthly_std=toMonthlyStd(p.std_dev);
+    }
+    p.sharpe=p.monthly_std>0?(p.monthly_return-riskFreeMonthly)/p.monthly_std:0;
+    p.annual_return=toAnnualRet(p.monthly_return);
+    p.annual_std=toAnnualStd(p.monthly_std);
+    return p;
+  };
+  
+  if(!result.asset_monthly_returns&&result.asset_returns){
+    result.asset_monthly_returns=result.asset_returns.map(r=>toMonthlyRet(r));
+  }
+  if(!result.asset_monthly_stdevs&&result.asset_stdevs){
+    result.asset_monthly_stdevs=result.asset_stdevs.map(s=>toMonthlyStd(s));
+  }
+  result.asset_monthly_returns=result.asset_monthly_returns||Array(n).fill(0.01);
+  result.asset_monthly_stdevs=result.asset_monthly_stdevs||Array(n).fill(0.05);
+  
+  normPort(result.current);
+  normPort(result.max_sharpe);
+  normPort(result.min_variance);
+  
+  const normalizeWeights=(w)=>{
+    if(!w||!Array.isArray(w)||w.length===0) return w;
+    const sum=w.reduce((a,b)=>a+(b||0),0);
+    if(sum>0&&Math.abs(sum-1.0)>0.01) return w.map(x=>(x||0)/sum);
+    return w;
+  };
+  
+  if(!result.current.weights||result.current.weights.length!==n) result.current.weights=curWeights;
+  if(!result.max_sharpe.weights||result.max_sharpe.weights.length!==n) result.max_sharpe.weights=null;
+  if(!result.min_variance.weights||result.min_variance.weights.length!==n) result.min_variance.weights=null;
+  
+  result.current.weights=normalizeWeights(result.current.weights)||curWeights;
+  result.max_sharpe.weights=normalizeWeights(result.max_sharpe.weights)||null;
+  result.min_variance.weights=normalizeWeights(result.min_variance.weights)||null;
+  
+  const fr=result.frontier;
+  if(!fr.monthly_stdevs&&fr.stdevs) fr.monthly_stdevs=fr.stdevs.map(s=>toMonthlyStd(s));
+  if(!fr.monthly_returns&&fr.returns) fr.monthly_returns=fr.returns.map(r=>toMonthlyRet(r));
+  fr.monthly_stdevs=fr.monthly_stdevs||[];
+  fr.monthly_returns=fr.monthly_returns||[];
+  
+  fr.sharpes=fr.monthly_returns.map((r,i)=>
+    fr.monthly_stdevs[i]>0?(r-riskFreeMonthly)/fr.monthly_stdevs[i]:0
+  );
+  
+  if(!fr.weights||!Array.isArray(fr.weights)||fr.weights.length===0){
+    const minW=result.min_variance.weights;
+    const maxW=result.max_sharpe.weights;
+    const pts=fr.monthly_stdevs.length||40;
+    fr.weights=Array.from({length:pts},(_,i)=>{
+      const t=i/(pts-1||1);
+      return minW.map((w,j)=>w*(1-t)+(maxW[j]||0)*t);
+    });
+  }
+  
+  if(!Array.isArray(result.corr_matrix)||result.corr_matrix.length!==n){
+    result.corr_matrix=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0.3));
+  }
+  
+  return result;
+}
+
+// ─── Main analysis ────────────────────────────────────────────────
+async function runAnalysis(){
+  const clientName=document.getElementById('client-name').value||'Cliente';
+  const capital=parseFloat(document.getElementById('capital').value);
+  const horizon=parseInt(document.getElementById('horizon').value)||5;
+  const riskFree=parseFloat(document.getElementById('risk-free').value)/100||0.045;
+  const assets=getPortfolioRows();
+
+  if(assets.length<2){showInputError('Ingresa al menos 2 activos.');return;}
+  if(isNaN(capital)||capital<=0){showInputError('Ingresa un capital inicial válido.');return;}
+
+  document.getElementById('btn-analyze').disabled=true;
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('error-box').classList.remove('visible');
+  startStepAnimation();
+
+  try{
+    // PASO 1: Descargar retornos reales de Yahoo Finance
+    setStep(1);
+    const allReturns=await Promise.all(assets.map(a=>fetchMonthlyReturns(a.ticker)));
+
+    // Alinear longitudes
+    const minLen=Math.min(...allReturns.map(r=>r.length));
+    const returnsMatrix=allReturns.map(r=>r.slice(r.length-minLen));
+
+    // PASO 2: Calcular estadísticas
+    setStep(2);
+    const means=returnsMatrix.map(mean);
+    const cov=covMatrix(returnsMatrix);
+    const corrMat=corrFromCov(cov);
+    const stdevs=cov.map((row,i)=>Math.sqrt(row[i]));
+
+    const riskFreeMonthly=toMonthlyRet(riskFree);
+    const constraints=getConstraints();
+    const totalValue=assets.reduce((s,a)=>s+a.qty*a.price,0);
+    const curWeights=assets.map(a=>(a.qty*a.price)/totalValue);
+
+    const curStats=portfolioStats(curWeights,means,cov);
+    const currentPortfolio={
+      weights:curWeights,
+      monthly_return:curStats.monthly_return,
+      monthly_std:curStats.monthly_std,
+      sharpe:curStats.monthly_std>0?(curStats.monthly_return-riskFreeMonthly)/curStats.monthly_std:0
+    };
+
+    // PASO 3: Optimizar
+    setStep(3);
+    const{max_sharpe,min_variance,frontier}=optimizePortfolio(means,cov,riskFreeMonthly,constraints,8000);
+
+    const result={
+      assets:assets.map(a=>a.ticker),
+      asset_monthly_returns:means,
+      asset_monthly_stdevs:stdevs,
+      corr_matrix:corrMat,
+      current:currentPortfolio,
+      max_sharpe,
+      min_variance,
+      frontier,
+      dataSource:`Yahoo Finance · ${minLen} meses de datos reales`
+    };
+
+    setStep(4);
+    const normalized=validateResult(result,curWeights,riskFreeMonthly);
+    analysisData={result:normalized,assets,curWeights,capital,horizon,riskFree,riskFreeMonthly,clientName,constraints};
+    
+    setStep(5);
+    renderResults(analysisData);
+
+  }catch(err){
+    const box=document.getElementById('error-box');
+    box.classList.add('visible');
+    document.getElementById('error-title').textContent='Error al obtener datos';
+    document.getElementById('error-desc').textContent=err.message;
+    document.getElementById('error-detail').textContent=err.stack;
+    console.error(err);
+  }finally{
+    document.getElementById('btn-analyze').disabled=false;
+    document.getElementById('loading').classList.remove('visible');
+    stopStepAnimation();
+  }
+}
+
+// ─── Render results ───────────────────────────────────────────────
+function renderResults({result,assets,curWeights,capital,horizon,riskFree,riskFreeMonthly,clientName,constraints}){
+  const{current,max_sharpe,min_variance}=result;
+  document.getElementById('res-client-name').textContent=`Portafolio — ${clientName}`;
+  document.getElementById('res-subtitle').textContent=`${assets.length} activos · Capital: ${fmtM(capital)} · Horizonte: ${horizon} años · Rf mensual: ${fmtPct(riskFreeMonthly,4)} · ${dataPeriod.label} (${dataPeriod.months} meses)`;
+
+  const cKeys=Object.keys(constraints.perAsset);
+  const constraintSummary=cKeys.map(t=>{
+    const c=constraints.perAsset[t];
+    return`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;">${t}: ${(c.min*100).toFixed(0)}%–${(c.max*100).toFixed(0)}%</span>`;
+  }).join('<span style="color:var(--border-strong);margin:0 6px;">|</span>');
+  const constraintBanner=document.getElementById('constraint-banner');
+  if(constraintBanner){
+    constraintBanner.innerHTML=`<span style="font-size:11px;color:var(--text-hint);letter-spacing:1px;text-transform:uppercase;margin-right:12px;">Restricciones activas:</span>${constraintSummary}<span style="margin-left:12px;font-size:11px;color:var(--text-hint);">· Máx. global: ${(constraints.globalMax*100).toFixed(0)}% · Rf mensual: ${fmtPct(riskFreeMonthly,4)}</span>`;
+    constraintBanner.style.display='flex';
+  }
+
+  const totalValue=assets.reduce((s,a)=>s+a.qty*a.price,0);
+  const projectMonthly=(rm)=>capital*Math.pow(1+rm,horizon*12);
+
+  document.getElementById('metrics-current').innerHTML=`
+    <div class="metric-card">
+      <div class="metric-label">Valor del portafolio</div>
+      <div class="metric-value">${fmtM(totalValue)}</div>
+      <div class="metric-sub">${assets.length} activos</div>
+    </div>
+    <div class="metric-card accent">
+      <div class="metric-label">Retorno esperado</div>
+      <div class="metric-value">${fmtPct(current.monthly_return,2)}</div>
+      <div class="metric-sub">Mensual</div>
+    </div>
+    <div class="metric-card warn">
+      <div class="metric-label">Desviación estándar</div>
+      <div class="metric-value">${fmtPct(current.monthly_std,2)}</div>
+      <div class="metric-sub">Mensual</div>
+    </div>
+    <div class="metric-card blue">
+      <div class="metric-label">Ratio de Sharpe</div>
+      <div class="metric-value">${current.sharpe.toFixed(2)}</div>
+      <div class="metric-sub">Base mensual</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Proyección a ${horizon} años</div>
+      <div class="metric-value">${fmtM(projectMonthly(current.monthly_return))}</div>
+      <div class="metric-sub">Capitalización mensual</div>
+    </div>`;
+
+  const cards=[
+    {badge:'badge-current',badgeTxt:'Actual',label:'Portfolio actual',data:current,key:'current'},
+    {badge:'badge-max',badgeTxt:'↑ Máx. desempeño',label:'Máximo desempeño',data:max_sharpe,key:'max'},
+    {badge:'badge-minvar',badgeTxt:'↓ Mín. varianza',label:'Mínima varianza',data:min_variance,key:'minvar'}
+  ];
+
+  document.getElementById('portfolios-compare').innerHTML=cards.map(({badge,badgeTxt,label,data,key})=>{
+    const proj=projectMonthly(data.monthly_return);
+    const dR=data.monthly_return-current.monthly_return;
+    const dS=data.monthly_std-current.monthly_std;
+    const isPrimary=key!=='current';
+    let adjRows='';
+    if(isPrimary&&data.weights){
+      adjRows=`<div class="adj-section-header">Ajuste de pesos recomendado</div>`+
+        result.assets.map((ticker,i)=>{
+          const cw=(current.weights[i]||0)*100;
+          const ow=(data.weights[i]||0)*100;
+          const diff=ow-cw;
+          const abs=Math.abs(diff).toFixed(1);
+          const dir=diff>0.5?'up':diff<-0.5?'down':'same';
+          const bdg=dir==='up'?`<span class="weight-change-badge wc-up">↑ +${abs}%</span>`:
+                    dir==='down'?`<span class="weight-change-badge wc-down">↓ −${abs}%</span>`:
+                    `<span class="weight-change-badge wc-same">sin cambio</span>`;
+          return`<div class="portfolio-stat">
+            <span class="stat-name"><span class="ticker-mono">${ticker}</span><span style="color:var(--text-hint);font-size:11px;margin-left:4px;">${cw.toFixed(1)}% →</span></span>
+            <span class="stat-val" style="display:flex;align-items:center;gap:4px;"><span>${ow.toFixed(1)}%</span>${bdg}</span>
+          </div>`;
+        }).join('');
+    }else if(isPrimary){
+      adjRows=`<div class="adj-section-header">Ajuste de pesos recomendado</div>
+        <div style="font-size:12px;color:var(--text-hint);padding:8px 0;">El modelo no devolvió pesos para este portafolio. Intenta el análisis nuevamente.</div>`;
+    }
+    return`<div class="portfolio-card">
+      <div class="portfolio-card-header">
+        <span class="portfolio-badge ${badge}">${badgeTxt}</span>
+        <span class="portfolio-card-title">${label}</span>
+      </div>
+      <div class="portfolio-card-body">
+        <div class="portfolio-stat">
+          <span class="stat-name">Retorno mensual</span>
+          <span class="stat-val positive">${fmtPct(data.monthly_return,2)}</span>
+        </div>
+        <div class="portfolio-stat">
+          <span class="stat-name">Desv. estándar mensual</span>
+          <span class="stat-val">${fmtPct(data.monthly_std,2)}</span>
+        </div>
+        <div class="portfolio-stat"><span class="stat-name">Ratio de Sharpe</span><span class="stat-val">${data.sharpe.toFixed(3)}</span></div>
+        <div class="portfolio-stat"><span class="stat-name">Proyección a ${horizon}a</span><span class="stat-val">${fmtM(proj)}</span></div>
+        ${isPrimary?`
+        <div class="portfolio-stat"><span class="stat-name">Δ Retorno mensual</span><span class="stat-val ${dR>=0?'positive':'negative'}">${dR>=0?'+':''}${fmtPct(dR,2)}</span></div>
+        <div class="portfolio-stat"><span class="stat-name">Δ Riesgo mensual</span><span class="stat-val ${dS<=0?'positive':'negative'}">${dS>=0?'+':''}${fmtPct(dS,2)}</span></div>
+        ${adjRows}`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const rows=[
+    {label:'Retorno mensual',cur:fmtPct(current.monthly_return,2),max:fmtPct(max_sharpe.monthly_return,2),min:fmtPct(min_variance.monthly_return,2)},
+    {label:'Desviación estándar mensual',cur:fmtPct(current.monthly_std,2),max:fmtPct(max_sharpe.monthly_std,2),min:fmtPct(min_variance.monthly_std,2)},
+    {label:'Ratio de Sharpe',cur:current.sharpe.toFixed(3),max:max_sharpe.sharpe.toFixed(3),min:min_variance.sharpe.toFixed(3)},
+    {label:`Valor proyectado (${horizon}a)`,cur:fmtM(projectMonthly(current.monthly_return)),max:fmtM(projectMonthly(max_sharpe.monthly_return)),min:fmtM(projectMonthly(min_variance.monthly_return))},
+    {label:'Ganancia neta proyectada',cur:fmtM(projectMonthly(current.monthly_return)-capital),max:fmtM(projectMonthly(max_sharpe.monthly_return)-capital),min:fmtM(projectMonthly(min_variance.monthly_return)-capital)},
+  ];
+  document.getElementById('comparison-table').innerHTML=`
+    <div class="comparison-row header">
+      <div class="comparison-cell">Métrica</div>
+      <div class="comparison-cell">Portfolio actual</div>
+      <div class="comparison-cell">Máx. desempeño</div>
+      <div class="comparison-cell">Mín. varianza</div>
+    </div>
+    ${rows.map(r=>`<div class="comparison-row">
+      <div class="comparison-cell" style="color:var(--text-muted);">${r.label}</div>
+      <div class="comparison-cell"><span class="ticker-mono">${r.cur}</span></div>
+      <div class="comparison-cell" style="background:var(--accent-light);"><span class="ticker-mono" style="color:var(--accent);">${r.max}</span></div>
+      <div class="comparison-cell" style="background:var(--blue-light);"><span class="ticker-mono" style="color:var(--blue);">${r.min}</span></div>
+    </div>`).join('')}`;
+
+  renderAssetBreakdown(result,curWeights);
+  renderCorrMatrix(result);
+  renderFrontierChart(result,riskFreeMonthly);
+  renderProjectionChart(result,capital,horizon);
+  renderWeights(result,'max');
+
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─── Asset breakdown ──────────────────────────────────────────────
+function renderAssetBreakdown(result,curWeights){
+  const{assets,asset_monthly_returns:rets,asset_monthly_stdevs:stds}=result;
+  if(!rets||!stds||rets.length===0){
+    document.getElementById('asset-breakdown-content').innerHTML=
+      '<p style="font-size:13px;color:var(--text-hint);padding:8px 0;">Datos por activo no disponibles.</p>';
+    return;
+  }
+  
+  let html=`<table class="asset-breakdown-table"><thead><tr><th>Activo</th><th>Retorno mensual</th><th>Desviación estándar</th><th>Sharpe ratio</th><th>Exposición actual</th></tr></thead><tbody>`;
+  assets.forEach((ticker,i)=>{
+    const r=rets[i]||0;
+    const s=stds[i]||0.05;
+    const sh=s>0?r/s:0;
+    const w=curWeights[i]*100||0;
+    html+=`<tr>
+      <td><span class="ticker-mono">${ticker}</span></td>
+      <td><span class="ticker-mono">${fmtPct(r,2)}</span></td>
+      <td><span class="ticker-mono">${fmtPct(s,2)}</span></td>
+      <td><span class="ticker-mono">${sh.toFixed(3)}</span></td>
+      <td><div class="ratio-bar-bg"><div class="ratio-bar-fill" style="width:${Math.min(w,100)}%;background:var(--accent);"></div></div><span style="font-size:11px;color:var(--text-hint);margin-left:8px;">${w.toFixed(1)}%</span></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('asset-breakdown-content').innerHTML=html;
+}
+
+// ─── Correlation matrix ───────────────────────────────────────────
+function renderCorrMatrix(result){
+  const{assets,corr_matrix:corr}=result;
+  if(!corr||corr.length===0){
+    document.getElementById('corr-matrix-content').innerHTML='<p>Matriz no disponible.</p>';
+    return;
+  }
+  const n=assets.length;
+  let html='<table class="corr-matrix"><thead><tr><th></th>';
+  assets.forEach(a=>html+=`<th>${a}</th>`);
+  html+='</tr></thead><tbody>';
+  for(let i=0;i<n;i++){
+    html+=`<tr><th>${assets[i]}</th>`;
+    for(let j=0;j<n;j++){
+      const val=corr[i]?corr[i][j]:0;
+      const cls=i===j?'diag':'';
+      const bg=i!==j?`background:hsla(${Math.round((val+1)*30)},70%,50%,0.1);`:'';
+      html+=`<td class="${cls}" style="${bg}">${val.toFixed(2)}</td>`;
+    }
+    html+='</tr>';
+  }
+  html+='</tbody></table>';
+  document.getElementById('corr-matrix-content').innerHTML=html;
+  document.getElementById('corr-legend').innerHTML=`
+    <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px;">
+      <div>✓ Diagonal = 1.0 (correlación perfecta con sí mismo)</div>
+      <div>✓ Valores cercanos a 1.0 = Alta correlación (se mueven juntos)</div>
+      <div>✓ Valores cercanos a -1.0 = Anticorrelación (se mueven opuestamente)</div>
+      <div>✓ Valores cercanos a 0 = Sin correlación</div>
+    </div>`;
+}
+
+// ─── Frontier chart ───────────────────────────────────────────────
+function renderFrontierChart(result,rfMonthly){
+  const{frontier,current,max_sharpe,min_variance,assets}=result;
+  const ctx=document.getElementById('chart-frontier').getContext('2d');
+  
+  const datasets=[
+    {
+      label:'Frontera eficiente',
+      data:frontier.monthly_stdevs.map((s,i)=>({x:s*100,y:frontier.monthly_returns[i]*100})),
+      borderColor:'var(--accent)',
+      backgroundColor:'rgba(29,78,63,0.05)',
+      borderWidth:2,
+      fill:true,
+      tension:0.3,
+      pointRadius:3,
+      showLine:true,
+      order:20
+    },
+    {
+      label:'Portfolio actual',
+      data:[{x:current.monthly_std*100,y:current.monthly_return*100}],
+      backgroundColor:'#6B6860',
+      pointRadius:10,
+      showLine:false,
+      order:5
+    },
+    {
+      label:'Máxima Sharpe',
+      data:[{x:max_sharpe.monthly_std*100,y:max_sharpe.monthly_return*100}],
+      backgroundColor:'var(--accent)',
+      pointRadius:12,
+      showLine:false,
+      order:3
+    },
+    {
+      label:'Mínima varianza',
+      data:[{x:min_variance.monthly_std*100,y:min_variance.monthly_return*100}],
+      backgroundColor:'var(--blue)',
+      pointRadius:12,
+      showLine:false,
+      order:2
+    }
+  ];
+  
+  if(frontierChart) frontierChart.destroy();
+  frontierChart=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{usePointStyle:true,font:{family:'DM Sans',size:12},padding:20}},
+        tooltip:{
+          callbacks:{
+            label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%/mes, σ=${ctx.parsed.x.toFixed(2)}%/mes`
+          }
+        }
+      },
+      scales:{
+        x:{title:{display:true,text:'Riesgo mensual · Desviación estándar (%)',font:{family:'DM Sans',size:12}},grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'JetBrains Mono',size:11},callback:v=>v+'%'}},
+        y:{title:{display:true,text:'Retorno mensual esperado (%)',font:{family:'DM Sans',size:12}},grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'JetBrains Mono',size:11},callback:v=>v+'%'}}
+      }
+    }
+  });
+  
+  frontierChart.canvas.onclick=(event)=>{
+    const canvasPosition=Chart.helpers.getRelativePosition(event,frontierChart);
+    const dataX=frontierChart.scales.x.getValueForPixel(canvasPosition.x);
+    const dataY=frontierChart.scales.y.getValueForPixel(canvasPosition.y);
+    
+    let closest=null,minDist=Infinity;
+    frontier.monthly_stdevs.forEach((s,i)=>{
+      const dist=Math.pow(s*100-dataX,2)+Math.pow(frontier.monthly_returns[i]*100-dataY,2);
+      if(dist<minDist){minDist=dist;closest=i;}
+    });
+    
+    if(closest!==null){
+      const w=frontier.weights[closest];
+      const tooltip=document.getElementById('frontier-tooltip');
+      tooltip.classList.add('visible');
+      document.getElementById('ft-title').textContent=`Portafolio en frontera (${(frontier.monthly_stdevs[closest]*100).toFixed(2)}% riesgo)`;
+      let metricsHTML=`
+        <div class="ft-metric">
+          <div class="ft-metric-label">Retorno mensual</div>
+          <div class="ft-metric-val">${fmtPct(frontier.monthly_returns[closest],2)}</div>
+        </div>
+        <div class="ft-metric">
+          <div class="ft-metric-label">Desv. estándar mensual</div>
+          <div class="ft-metric-val">${fmtPct(frontier.monthly_stdevs[closest],2)}</div>
+        </div>
+        <div class="ft-metric">
+          <div class="ft-metric-label">Desv. estándar anual</div>
+          <div class="ft-metric-val">${fmtPct(toAnnualStd(frontier.monthly_stdevs[closest]),2)}</div>
+        </div>
+        <div class="ft-metric">
+          <div class="ft-metric-label">Sharpe ratio</div>
+          <div class="ft-metric-val">${frontier.sharpes[closest].toFixed(3)}</div>
+        </div>
+      `;
+      document.getElementById('ft-metrics').innerHTML=metricsHTML;
+      
+      let wtable='<table class="weights-table"><thead><tr><th>Activo</th><th>Peso</th></tr></thead><tbody>';
+      assets.forEach((ticker,i)=>{
+        const weight=w[i]||0;
+        wtable+=`<tr><td>${ticker}</td><td><span class="ticker-mono">${(weight*100).toFixed(1)}%</span></td></tr>`;
+      });
+      wtable+='</tbody></table>';
+      document.getElementById('ft-weights-table').innerHTML=wtable;
+    }
+  };
+}
+
+// ─── Projection chart ──────────────────────────────────────────────
+function renderProjectionChart(result,capital,horizon){
+  const{current,max_sharpe,min_variance}=result;
+  const years=Array.from({length:horizon+1},(_,i)=>i);
+  const projectMonthly=(rm)=>years.map(y=>capital*Math.pow(1+rm,y*12));
+  
+  const ctx=document.getElementById('chart-projection').getContext('2d');
+  if(projectionChart) projectionChart.destroy();
+  projectionChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:years,
+      datasets:[
+        {
+          label:'Portfolio actual',
+          data:projectMonthly(current.monthly_return),
+          borderColor:'#6B6860',
+          backgroundColor:'rgba(107,104,96,0.05)',
+          tension:0.3,
+          fill:true
+        },
+        {
+          label:'Máximo desempeño',
+          data:projectMonthly(max_sharpe.monthly_return),
+          borderColor:'var(--accent)',
+          backgroundColor:'rgba(29,78,63,0.05)',
+          tension:0.3,
+          fill:true
+        },
+        {
+          label:'Mínima varianza',
+          data:projectMonthly(min_variance.monthly_return),
+          borderColor:'var(--blue)',
+          backgroundColor:'rgba(27,63,122,0.05)',
+          tension:0.3,
+          fill:true
+        }
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{usePointStyle:true,font:{family:'DM Sans',size:12},padding:20}}
+      },
+      scales:{
+        y:{title:{display:true,text:'Capital proyectado ($)',font:{family:'DM Sans',size:12}},ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'}}
+      }
+    }
+  });
+}
+
+// ─── Weights table ────────────────────────────────────────────────
+function renderWeights(result,portfolio){
+  const p=portfolio==='max'?result.max_sharpe:result.min_variance;
+  if(!p.weights){
+    document.getElementById('weights-content').innerHTML='<p>Pesos no disponibles.</p>';
+    return;
+  }
+  let html=`<table class="weights-table"><thead><tr><th>Activo</th><th>Peso</th><th>Barra visual</th></tr></thead><tbody>`;
+  result.assets.forEach((ticker,i)=>{
+    const w=p.weights[i]||0;
+    html+=`<tr>
+      <td><span class="ticker-mono">${ticker}</span></td>
+      <td><span class="ticker-mono">${(w*100).toFixed(1)}%</span></td>
+      <td><div class="weight-bar-bg"><div class="weight-bar-fill ${portfolio==='minvar'?'minvar':''}" style="width:${Math.min(w*100,100)}%;"></div></div></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('weights-content').innerHTML=html;
+}
+
+function switchTab(name){
+  document.querySelectorAll('#main-tabs .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`#main-tabs .tab:nth-of-type(${name==='frontier'?1:name==='weights'?2:3})`).classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+function switchWeightTab(name){
+  document.querySelectorAll('#weights-tabs .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`#weights-tabs .tab:nth-of-type(${name==='max'?1:2})`).classList.add('active');
+  renderWeights(analysisData.result,name);
+}
+
+function switchPage(name){
+  document.querySelectorAll('.page-view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.page-nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`).classList.add('active');
+}
+
+// ─── Workshop ─────────────────────────────────────────────────────
+const colors=[
+  {name:'Azul',hex:'#1B3F7A',rgb:'27,63,122'},
+  {name:'Verde',hex:'#1D4E3F',rgb:'29,78,63'},
+  {name:'Naranja',hex:'#C8621A',rgb:'200,98,26'},
+  {name:'Rojo',hex:'#8B2020',rgb:'139,32,32'},
+  {name:'Púrpura',hex:'#6B3FA0',rgb:'107,63,160'},
+  {name:'Rosa',hex:'#D64A6D',rgb:'214,74,109'}
+];
+
+function wsAddPortfolio(){
+  const id=wsPortfolios.length;
+  const color=colors[id%colors.length];
+  wsPortfolios.push({id,name:`Portafolio ${id+1}`,assets:[],color,result:null});
+  renderWsPortfolios();
+}
+
+function renderWsPortfolios(){
+  const html=wsPortfolios.map((p,idx)=>`
+    <div class="ws-portfolio-card">
+      <div class="ws-portfolio-head">
+        <div class="ws-color-dot" style="background:${p.color.hex};"></div>
+        <input class="ws-portfolio-name-input" value="${p.name}" onchange="wsPortfolios[${idx}].name=this.value;">
+        <span class="ws-status-badge ws-status-${p.result?'done':'pending'}">${p.result?'✓ Analizado':'Pendiente'}</span>
+        <button class="ws-btn-remove-card" onclick="wsPortfolios.splice(${idx},1);renderWsPortfolios();updateWsButtons();">×</button>
+      </div>
+      <div class="ws-portfolio-body">
+        <table class="ws-ticker-table">
+          <thead><tr><th>Ticker</th><th>Cant.</th><th>Precio</th></tr></thead>
+          <tbody id="ws-body-${idx}"></tbody>
+        </table>
+        <button class="btn-add" style="margin-bottom:12px;" onclick="wsAddAsset(${idx})"><span>+</span> Activo</button>
+        ${p.result?`<div class="ws-result-strip">
+          <div class="ws-metric"><div class="ws-metric-label">Retorno/mes</div><div class="ws-metric-val">${fmtPct(p.result.monthly_return,2)}</div></div>
+          <div class="ws-metric"><div class="ws-metric-label">Riesgo/mes</div><div class="ws-metric-val">${fmtPct(p.result.monthly_std,2)}</div></div>
+          <div class="ws-metric"><div class="ws-metric-label">Sharpe</div><div class="ws-metric-val">${p.result.sharpe.toFixed(2)}</div></div>
+        </div>`:''}
+        <div class="ws-portfolio-actions">
+          <button class="ws-btn-analyze" onclick="wsAnalyzePortfolio(${idx})">Analizar →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('ws-portfolios').innerHTML=html;
+  
+  wsPortfolios.forEach((p,idx)=>{
+    const tbody=document.getElementById(`ws-body-${idx}`);
+    if(!tbody) return;
+    tbody.innerHTML=(p.assets||[]).map((a,ai)=>`
+      <tr>
+        <td><input type="text" value="${a.ticker}" style="width:60px;" oninput="wsPortfolios[${idx}].assets[${ai}].ticker=this.value.toUpperCase();"></td>
+        <td><input type="number" value="${a.qty}" style="width:60px;" oninput="wsPortfolios[${idx}].assets[${ai}].qty=parseFloat(this.value);"></td>
+        <td><input type="number" value="${a.price}" style="width:70px;" oninput="wsPortfolios[${idx}].assets[${ai}].price=parseFloat(this.value);"></td>
+      </tr>
+    `).join('');
+  });
+  
+  updateWsButtons();
+}
+
+function wsAddAsset(idx){
+  wsPortfolios[idx].assets.push({ticker:'',qty:1,price:100});
+  renderWsPortfolios();
+}
+
+function updateWsButtons(){
+  const hasComplete=wsPortfolios.some(p=>p.assets.length>0);
+  document.getElementById('btn-compare-all').disabled=!wsPortfolios.every(p=>p.result);
+  document.getElementById('ws-count-note').textContent=wsPortfolios.filter(p=>p.result).length+' / '+wsPortfolios.length+' analizados';
+}
+
+async function wsAnalyzePortfolio(idx){
+  const p=wsPortfolios[idx];
+  const assets=p.assets.filter(a=>a.ticker&&a.qty>0&&a.price>0);
+  if(assets.length<1){alert('Ingresa al menos 1 activo válido.');return;}
+  
+  const btn=event.target;
+  btn.disabled=true;
+  btn.textContent='Analizando...';
+  
+  try{
+    const allReturns=await Promise.all(assets.map(a=>fetchMonthlyReturns(a.ticker)));
+    const minLen=Math.min(...allReturns.map(r=>r.length));
+    const returnsMatrix=allReturns.map(r=>r.slice(r.length-minLen));
+    
+    const means=returnsMatrix.map(mean);
+    const cov=covMatrix(returnsMatrix);
+    const rfMonthly=toMonthlyRet(0.045);
+    
+    const totalValue=assets.reduce((s,a)=>s+a.qty*a.price,0);
+    const weights=assets.map(a=>(a.qty*a.price)/totalValue);
+    
+    const stats=portfolioStats(weights,means,cov);
+    p.result={
+      monthly_return:stats.monthly_return,
+      monthly_std:stats.monthly_std,
+      sharpe:stats.monthly_std>0?(stats.monthly_return-rfMonthly)/stats.monthly_std:0,
+      assets:assets.map(a=>a.ticker)
+    };
+    
+    renderWsPortfolios();
+  }catch(err){
+    alert('Error: '+err.message);
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Analizar →';
+  }
+}
+
+function wsCompareAll(){
+  const done=wsPortfolios.filter(p=>p.result);
+  if(done.length<2){alert('Analiza al menos 2 portafolios.');return;}
+  
+  const datasets=[];
+  
+  done.forEach((p,i)=>{
+    datasets.push({
+      label:p.name,
+      data:[{x:parseFloat((p.result.monthly_std*100).toFixed(3)),y:parseFloat((p.result.monthly_return*100).toFixed(3))}],
+      backgroundColor:p.color.hex,
+      pointRadius:13,
+      pointStyle:'circle',
+      order:i+1
+    });
+  });
+  
+  document.getElementById('ws-compare-results').style.display='block';
+  if(wsCompareChart) wsCompareChart.destroy();
+  const ctx=document.getElementById('ws-chart-compare').getContext('2d');
+  wsCompareChart=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{usePointStyle:true,font:{family:'DM Sans',size:12},padding:20}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: Retorno ${ctx.parsed.y.toFixed(2)}%/mes · Riesgo ${ctx.parsed.x.toFixed(2)}%/mes`}}
+      },
+      scales:{
+        x:{title:{display:true,text:'Riesgo mensual · Desviación estándar (%)',font:{family:'DM Sans',size:12},color:'#6B6860'},grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'JetBrains Mono',size:11},callback:v=>v+'%'}},
+        y:{title:{display:true,text:'Retorno mensual esperado (%)',font:{family:'DM Sans',size:12},color:'#6B6860'},grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'JetBrains Mono',size:11},callback:v=>v+'%'}}
+      }
+    }
+  });
+  
+  const globalCapital=parseFloat(document.getElementById('capital').value)||100000;
+  const horizon=parseInt(document.getElementById('horizon').value)||5;
+  const projectM=(rm,cap)=>fmtM((cap||globalCapital)*Math.pow(1+rm,horizon*12));
+  
+  let tableRows='';
+  done.forEach(p=>{
+    const cap=100000;
+    tableRows+=`<tr>
+      <td><span class="color-pill"><span class="color-pip" style="background:${p.color.hex};"></span>${p.name}</span></td>
+      <td><span class="ticker-mono" style="color:var(--accent);">${fmtPct(p.result.monthly_return,2)}</span></td>
+      <td><span class="ticker-mono" style="color:var(--accent2);">${fmtPct(p.result.monthly_std,2)}</span></td>
+      <td><span class="ticker-mono" style="color:var(--blue);">${p.result.sharpe.toFixed(3)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted);">${p.result.assets.join(', ')}</td>
+    </tr>`;
+  });
+  
+  document.getElementById('ws-compare-table-content').innerHTML=`
+    <table class="ws-compare-table">
+      <thead><tr>
+        <th>Portafolio</th>
+        <th>Retorno mensual</th>
+        <th>Riesgo mensual</th>
+        <th>Sharpe</th>
+        <th>Activos</th>
+      </tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>`;
+  
+  document.getElementById('ws-compare-results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function switchPage(name){
+  document.querySelectorAll('.page-view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.page-nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`).classList.add('active');
+}
+
+// Init
+wsAddPortfolio();
+updateRfDisplay();
+</script>
+</body>
+</html>
