@@ -728,22 +728,44 @@ function corrFromCov(cov){
   );
 }
 
-// ─── Portfolio Optimization (Monte Carlo) ──────────────────────────
+// ─── Deterministic Random (Seed-based) ────────────────────────────
+function generateDeterministicSeed(assetNames){
+  // Generate seed from just the ticker names (stable, not from floating point data)
+  let hash=0;
+  const tickerString=assetNames.join('|');
+  for(let i=0;i<tickerString.length;i++){
+    const char=tickerString.charCodeAt(i);
+    hash=((hash<<5)-hash)+char;
+    hash=hash&hash;
+  }
+  return Math.abs(hash);
+}
+
+// ─── Portfolio Optimization (Monte Carlo with Deterministic Seed) ──
 function optimizePortfolio(means,cov,rfMonthly,constraints,nSim=8000){
   const n=means.length;
   const globalMax=constraints.globalMax;
   const perAsset=constraints.perAsset||{};
   const assetNames=Object.keys(perAsset).length>0?Object.keys(perAsset):Array.from({length:n},(_,i)=>String(i));
   
+  // Generate deterministic seed from ONLY the ticker names (stable, reproducible)
+  let seedValue=generateDeterministicSeed(assetNames);
+  
   let maxSharpe=-Infinity,minVar=Infinity;
   let wMaxSharpe=null,wMinVar=null;
   let frontierPoints=[];
+  
+  function seededRandNext(){
+    // Linear congruential generator - deterministic and fast
+    seedValue=(seedValue*9301+49297)%233280;
+    return seedValue/233280;
+  }
   
   function randomWeights(){
     let w=Array(n).fill(0).map((_,i)=>{
       const ticker=assetNames[i];
       const c=perAsset[ticker]||{min:0,max:globalMax};
-      return c.min+Math.random()*(c.max-c.min);
+      return c.min+seededRandNext()*(c.max-c.min);
     });
     const sum=w.reduce((a,b)=>a+b,0);
     w=w.map(x=>x/sum);
@@ -1373,14 +1395,14 @@ function renderWsPortfolios(){
       </div>
       <div class="ws-portfolio-body">
         <table class="ws-ticker-table">
-          <thead><tr><th>Ticker</th><th>Cant.</th><th>Precio</th></tr></thead>
+          <thead><tr><th>Ticker</th><th>Peso %</th></tr></thead>
           <tbody id="ws-body-${idx}"></tbody>
         </table>
         <button class="btn-add" style="margin-bottom:12px;" onclick="wsAddAsset(${idx})"><span>+</span> Activo</button>
         ${p.result?`<div class="ws-result-strip">
           <div class="ws-metric"><div class="ws-metric-label">Retorno/mes</div><div class="ws-metric-val">${fmtPct(p.result.monthly_return,2)}</div></div>
           <div class="ws-metric"><div class="ws-metric-label">Riesgo/mes</div><div class="ws-metric-val">${fmtPct(p.result.monthly_std,2)}</div></div>
-          <div class="ws-metric"><div class="ws-metric-label">Sharpe</div><div class="ws-metric-val">${p.result.sharpe.toFixed(2)}</div></div>
+          <div class="ws-metric"><div class="ws-metric-label">Sharpe</div><div class="ws-metric-val">${p.result.sharpe.toFixed(3)}</div></div>
         </div>`:''}
         <div class="ws-portfolio-actions">
           <button class="ws-btn-analyze" onclick="wsAnalyzePortfolio(${idx})">Analizar →</button>
@@ -1395,9 +1417,8 @@ function renderWsPortfolios(){
     if(!tbody) return;
     tbody.innerHTML=(p.assets||[]).map((a,ai)=>`
       <tr>
-        <td><input type="text" value="${a.ticker}" style="width:60px;" oninput="wsPortfolios[${idx}].assets[${ai}].ticker=this.value.toUpperCase();"></td>
-        <td><input type="number" value="${a.qty}" style="width:60px;" oninput="wsPortfolios[${idx}].assets[${ai}].qty=parseFloat(this.value);"></td>
-        <td><input type="number" value="${a.price}" style="width:70px;" oninput="wsPortfolios[${idx}].assets[${ai}].price=parseFloat(this.value);"></td>
+        <td><input type="text" value="${a.ticker}" style="width:70px;" oninput="wsPortfolios[${idx}].assets[${ai}].ticker=this.value.toUpperCase();"></td>
+        <td><div style="display:flex;gap:4px;align-items:center;"><input type="number" value="${a.weight}" style="width:60px;" min="0" max="100" oninput="wsPortfolios[${idx}].assets[${ai}].weight=parseFloat(this.value);"><span style="font-size:11px;color:var(--text-hint);">%</span></div></td>
       </tr>
     `).join('');
   });
@@ -1406,7 +1427,7 @@ function renderWsPortfolios(){
 }
 
 function wsAddAsset(idx){
-  wsPortfolios[idx].assets.push({ticker:'',qty:1,price:100});
+  wsPortfolios[idx].assets.push({ticker:'',weight:20});
   renderWsPortfolios();
 }
 
@@ -1418,8 +1439,15 @@ function updateWsButtons(){
 
 async function wsAnalyzePortfolio(idx){
   const p=wsPortfolios[idx];
-  const assets=p.assets.filter(a=>a.ticker&&a.qty>0&&a.price>0);
+  const assets=p.assets.filter(a=>a.ticker&&a.weight>0);
   if(assets.length<1){alert('Ingresa al menos 1 activo válido.');return;}
+  
+  // Validar que pesos sumen a 100% (con tolerancia)
+  const totalWeight=assets.reduce((s,a)=>s+(a.weight||0),0);
+  if(Math.abs(totalWeight-100)>1){
+    alert(`Los pesos deben sumar 100% (actualmente suman ${totalWeight.toFixed(1)}%)`);
+    return;
+  }
   
   const btn=event.target;
   btn.disabled=true;
@@ -1434,15 +1462,16 @@ async function wsAnalyzePortfolio(idx){
     const cov=covMatrix(returnsMatrix);
     const rfMonthly=toMonthlyRet(0.045);
     
-    const totalValue=assets.reduce((s,a)=>s+a.qty*a.price,0);
-    const weights=assets.map(a=>(a.qty*a.price)/totalValue);
+    // Usar pesos directamente (normalizados a 1.0)
+    const weights=assets.map(a=>a.weight/100);
     
     const stats=portfolioStats(weights,means,cov);
     p.result={
       monthly_return:stats.monthly_return,
       monthly_std:stats.monthly_std,
       sharpe:stats.monthly_std>0?(stats.monthly_return-rfMonthly)/stats.monthly_std:0,
-      assets:assets.map(a=>a.ticker)
+      assets:assets.map(a=>a.ticker),
+      weights:weights
     };
     
     renderWsPortfolios();
@@ -1490,19 +1519,14 @@ function wsCompareAll(){
     }
   });
   
-  const globalCapital=parseFloat(document.getElementById('capital').value)||100000;
-  const horizon=parseInt(document.getElementById('horizon').value)||5;
-  const projectM=(rm,cap)=>fmtM((cap||globalCapital)*Math.pow(1+rm,horizon*12));
-  
   let tableRows='';
   done.forEach(p=>{
-    const cap=100000;
     tableRows+=`<tr>
       <td><span class="color-pill"><span class="color-pip" style="background:${p.color.hex};"></span>${p.name}</span></td>
       <td><span class="ticker-mono" style="color:var(--accent);">${fmtPct(p.result.monthly_return,2)}</span></td>
       <td><span class="ticker-mono" style="color:var(--accent2);">${fmtPct(p.result.monthly_std,2)}</span></td>
       <td><span class="ticker-mono" style="color:var(--blue);">${p.result.sharpe.toFixed(3)}</span></td>
-      <td style="font-size:12px;color:var(--text-muted);">${p.result.assets.join(', ')}</td>
+      <td style="font-size:12px;color:var(--text-muted);">${p.assets.map((t,i)=>`${t} (${(p.result.weights[i]*100).toFixed(0)}%)`).join(' · ')}</td>
     </tr>`;
   });
   
@@ -1513,7 +1537,7 @@ function wsCompareAll(){
         <th>Retorno mensual</th>
         <th>Riesgo mensual</th>
         <th>Sharpe</th>
-        <th>Activos</th>
+        <th>Composición</th>
       </tr></thead>
       <tbody>${tableRows}</tbody>
     </table>`;
